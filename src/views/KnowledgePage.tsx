@@ -5,6 +5,7 @@ import PageHeader from '../components/PageHeader';
 import LibraryCard from '../components/LibraryCard';
 import JoinSection from '../components/Join';
 import OutlineIcon from '../components/OutlineIcon';
+import KnowledgeTabs from '../components/KnowledgeTabs';
 import { CollectionFrame, FilterBar, FilterSelect, SearchBox, countLabel, matches, usePaged } from '../components/Collection';
 import { articles, knowledgeTopics, medicalDisclaimer, type LibraryType } from '../data/knowledge';
 
@@ -38,7 +39,7 @@ function Library() {
       articles
         .filter((a) => type === ALL_TYPES || a.type === (type as LibraryType))
         .filter((a) => topic === ALL_TOPICS || a.topic === topic)
-        .filter((a) => matches(query, a.title, a.desc, a.topic, a.lead, a.sections.map((s) => s.heading).join(' '))),
+        .filter((a) => matches(query, a.title, a.desc, a.topic, a.lead ?? '', (a.tags ?? []).join(' '), a.sections.map((s) => s.heading ?? '').join(' '))),
     [query, type, topic],
   );
   const { page, pages, slice, setPage } = usePaged(filtered, PAGE_SIZE, `${query}|${type}|${topic}`);
@@ -47,6 +48,7 @@ function Library() {
   return (
     <section className="py-16 lg:py-20 bg-white">
       <div className="max-w-7xl mx-auto px-6 lg:px-12">
+        <KnowledgeTabs current="articles" />
         <CollectionFrame
           controls={
             <FilterBar
@@ -79,7 +81,7 @@ export default function KnowledgePage() {
     <PageHeader
       title="أدلة"
       highlight="ومقالات"
-      subtitle="قراءات عربية مبسّطة تجيب عن الأسئلة التي لا يتّسع لها وقت العيادة، مبنية على إرشادات طبية موثوقة تُذكر مصادرها أسفل كل مقال."
+      subtitle="قراءات عربية مبسّطة تجيب عن الأسئلة التي لا يتّسع لها وقت العيادة، من مقالات ناجية وأدلة مبنية على إرشادات طبية موثوقة."
       crumbs={[{ label: 'الرئيسية', to: '/' }, { label: 'أدلة ومقالات', to: '/knowledge/articles' }]}
     />
     <Library />

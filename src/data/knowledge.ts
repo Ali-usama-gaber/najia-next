@@ -3,9 +3,13 @@
 // مبنية على الإرشادات والمصادر المذكورة أسفل كل مقال، دون أي معلومة من خارجها.
 // المحتوى تثقيفي، ويحتاج مراجعة الفريق الطبي في ناجية قبل النشر العام.
 
+import { najiaArticles } from './najia-articles';
+
 export type LibraryType = 'دليل' | 'مقال';
 
-export type ArticleSection = { heading: string; paragraphs?: string[]; bullets?: string[] };
+// heading is optional: Najia's own articles are kept in their original shape,
+// which is often a paragraph and a list without sub-headings. ordered = numbered list.
+export type ArticleSection = { heading?: string; paragraphs?: string[]; bullets?: string[]; ordered?: boolean };
 export type ArticleSource = { title: string; publisher: string; url: string; year?: string };
 
 export type Article = {
@@ -14,10 +18,14 @@ export type Article = {
   title: string;
   desc: string;
   topic: string;
-  lead: string;
+  lead?: string;
   sections: ArticleSection[];
+  tags?: string[];
   related?: { href: string; label: string }[];
-  sources: ArticleSource[];
+  sources?: ArticleSource[];
+  // 'najia': from Najia's own article file («Najia Articles», New folder 4,
+  // received 10 Dec 2026). Text kept as written; see the note above najiaArticles.
+  origin?: 'najia';
 };
 
 export const knowledgeTopics = [
@@ -32,6 +40,7 @@ export const knowledgeTopics = [
   'العودة إلى العمل',
   'العلاقات الأسرية والاجتماعية',
   'المتابعة طويلة الأمد',
+  'الآثار الجانبية للعلاج',
   'الوقاية والكشف المبكر',
   'جودة الحياة بعد السرطان',
 ];
@@ -39,7 +48,7 @@ export const knowledgeTopics = [
 const ACS = 'الجمعية الأمريكية للسرطان';
 const NCI = 'المعهد الوطني للسرطان (الولايات المتحدة)';
 
-export const articles: Article[] = [
+const guideArticles: Article[] = [
   {
     slug: 'after-last-treatment',
     type: 'دليل',
@@ -391,11 +400,13 @@ export const articles: Article[] = [
   },
 ];
 
+export const articles: Article[] = [...guideArticles, ...najiaArticles];
+
 export const articleBySlug = (slug: string) => articles.find((a) => a.slug === slug);
 
 // Reading time from the article's own words (~180 Arabic words a minute).
 export function readMinutes(a: Article) {
-  const text = [a.lead, ...a.sections.flatMap((s) => [s.heading, ...(s.paragraphs ?? []), ...(s.bullets ?? [])])].join(' ');
+  const text = [a.lead ?? '', ...a.sections.flatMap((s) => [s.heading ?? '', ...(s.paragraphs ?? []), ...(s.bullets ?? [])])].join(' ');
   return Math.max(2, Math.round(text.split(/\s+/).length / 180));
 }
 

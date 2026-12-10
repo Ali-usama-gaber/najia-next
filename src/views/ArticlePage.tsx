@@ -8,27 +8,41 @@ import JoinSection from '../components/Join';
 import { articles, medicalDisclaimer, readLabel, type Article } from '../data/knowledge';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 
+// «ألم ما بعد الجراحة: …» — the term before the first colon reads as a label.
+function Bullet({ text }: { text: string }) {
+  const i = text.indexOf(':');
+  if (i < 1 || i > 40) return <span>{text}</span>;
+  return <span><strong className="font-bold text-dark">{text.slice(0, i + 1)}</strong>{text.slice(i + 1)}</span>;
+}
+
 function Body({ article }: { article: Article }) {
   const { ref, visible } = useScrollReveal(0.05);
+  const headings = article.sections.flatMap((s) => (s.heading ? [s.heading] : []));
   return (
     <section className="py-16 lg:py-20 bg-white">
       <div className="max-w-7xl mx-auto px-6 lg:px-12 grid grid-cols-1 lg:grid-cols-[1fr_18rem] gap-12 lg:gap-16 items-start">
         <article ref={ref} className={`max-w-3xl reveal-hidden ${visible ? 'reveal-visible' : ''}`}>
-          <p className="text-dark text-lg lg:text-xl leading-loose font-semibold mb-12">{article.lead}</p>
+          {article.lead && <p className="text-dark text-lg lg:text-xl leading-loose font-semibold mb-12">{article.lead}</p>}
 
-          <div className="space-y-12">
-            {article.sections.map((section) => (
-              <section key={section.heading}>
-                <h2 className="text-2xl font-extrabold text-dark mb-5 leading-snug">{section.heading}</h2>
+          <div className={article.origin === 'najia' ? 'space-y-8' : 'space-y-12'}>
+            {article.sections.map((section, si) => (
+              <section key={section.heading ?? si}>
+                {section.heading && <h2 className="text-2xl font-extrabold text-dark mb-5 leading-snug">{section.heading}</h2>}
                 {section.paragraphs?.map((p) => (
                   <p key={p} className="text-ink text-base lg:text-lg leading-loose mb-4 last:mb-0">{p}</p>
                 ))}
                 {section.bullets && (
                   <ul className={`space-y-3.5 ${section.paragraphs?.length ? 'mt-5' : ''}`}>
-                    {section.bullets.map((b) => (
+                    {section.bullets.map((b, i) => (
                       <li key={b} className="flex items-start gap-3 text-ink text-base lg:text-lg leading-loose">
-                        <span className="w-2 h-2 rounded-full bg-gold-400 mt-3 flex-shrink-0" aria-hidden="true" />
-                        <span>{b}</span>
+                        {section.ordered ? (
+                          <span className="w-7 h-7 mt-1 rounded-full bg-purple-50 text-purple-600 text-sm font-bold flex items-center justify-center flex-shrink-0" aria-hidden="true">
+                            {(i + 1).toLocaleString('ar-SA')}
+                          </span>
+                        ) : (
+                          <span className="w-2 h-2 rounded-full bg-gold-400 mt-3 flex-shrink-0" aria-hidden="true" />
+                        )}
+                        <Bullet text={b} />
                       </li>
                     ))}
                   </ul>
@@ -37,12 +51,20 @@ function Body({ article }: { article: Article }) {
             ))}
           </div>
 
+          {article.tags && article.tags.length > 0 && (
+            <ul className="mt-12 flex flex-wrap gap-2" aria-label="الوسوم">
+              {article.tags.map((t) => (
+                <li key={t} className="bg-purple-50 text-purple-600 text-xs font-bold px-3 py-1.5 rounded-full">{t}</li>
+              ))}
+            </ul>
+          )}
+
           <div className="mt-14 flex items-start gap-3 bg-cream border border-purple-100 rounded-2xl p-5">
             <OutlineIcon name="shield" className="w-5 h-5 mt-0.5 flex-shrink-0 text-purple-500" />
             <p className="text-mid text-sm leading-relaxed"><span className="font-bold text-dark">تنويه: </span>{medicalDisclaimer}</p>
           </div>
 
-          <section className="mt-12 pt-10 border-t border-purple-100">
+          {article.sources && article.sources.length > 0 && <section className="mt-12 pt-10 border-t border-purple-100">
             <h2 className="text-lg font-extrabold text-dark mb-5">المصادر</h2>
             <ol className="space-y-3">
               {article.sources.map((s, i) => (
@@ -57,22 +79,22 @@ function Body({ article }: { article: Article }) {
                 </li>
               ))}
             </ol>
-          </section>
+          </section>}
         </article>
 
         {/* Side rail: at a glance + related pages */}
         <aside className="lg:sticky lg:top-28 space-y-5">
-          <div className="bg-cream border border-purple-100 rounded-2xl p-6">
+          {headings.length > 1 && <div className="bg-cream border border-purple-100 rounded-2xl p-6">
             <h2 className="font-extrabold text-dark mb-4">في هذا {article.type === 'دليل' ? 'الدليل' : 'المقال'}</h2>
             <ol className="space-y-2.5">
-              {article.sections.map((s) => (
-                <li key={s.heading} className="text-sm text-mid leading-relaxed flex items-start gap-2">
+              {headings.map((h) => (
+                <li key={h} className="text-sm text-mid leading-relaxed flex items-start gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-purple-300 mt-2 flex-shrink-0" aria-hidden="true" />
-                  {s.heading}
+                  {h}
                 </li>
               ))}
             </ol>
-          </div>
+          </div>}
           {article.related && article.related.length > 0 && (
             <div className="bg-dark rounded-2xl p-6">
               <h2 className="font-extrabold text-white mb-4">من ناجية</h2>
@@ -96,7 +118,8 @@ function Body({ article }: { article: Article }) {
 
 function OtherArticles({ current }: { current: Article }) {
   const { ref, visible } = useScrollReveal(0.08);
-  const others = articles.filter((a) => a.slug !== current.slug);
+  const rest = articles.filter((a) => a.slug !== current.slug);
+  const others = [...rest.filter((a) => a.topic === current.topic), ...rest.filter((a) => a.topic !== current.topic)].slice(0, 3);
   return (
     <section className="py-20 lg:py-24 bg-cream border-t border-purple-100">
       <div className="max-w-7xl mx-auto px-6 lg:px-12">

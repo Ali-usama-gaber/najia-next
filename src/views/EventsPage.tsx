@@ -82,7 +82,7 @@ function EventCard({ event }: { event: NajiaEvent }) {
         {event.sessions && event.sessions.length > 0 ? (
           <span className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 bg-white/90 text-purple-600 text-xs font-bold px-3 py-1.5 rounded-full">
             <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
-            {event.sessions.length.toLocaleString('ar-SA')} فقرة مصوّرة
+            {(() => { const n = event.sessions.length + (event.corner?.length ?? 0); return `${n.toLocaleString('ar-SA')} ${n >= 11 ? 'فيديو' : 'فيديوهات'}`; })()}
           </span>
         ) : event.videos && event.videos.length > 0 && (
           <span className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 bg-white/90 text-purple-600 text-xs font-bold px-3 py-1.5 rounded-full">

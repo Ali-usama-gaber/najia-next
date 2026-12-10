@@ -8,12 +8,12 @@ import { eventBySlug } from '../data/events';
 import { clipsOf, type VideoSeries } from '../data/videos';
 import { Disclaimer } from './KnowledgePage';
 import { asset } from '../lib/asset';
+import { countLabel } from '../components/Collection';
 
 // One recorded session, cut into clips: the player sits on the left, the
 // playlist on the right (RTL start), and each clip rolls into the next.
 // The current clip is kept in the URL hash so a clip can be shared.
 
-const ar = (n: number) => n.toLocaleString('ar-SA');
 
 export default function SeriesPage({ series }: { series: VideoSeries }) {
   const clips = clipsOf(series.slug);
@@ -30,9 +30,9 @@ export default function SeriesPage({ series }: { series: VideoSeries }) {
             <span className="text-gold-200">{series.title}</span>
           </nav>
           <div className="flex flex-wrap items-center gap-3 mb-4">
-            <span className="bg-gold-400 text-dark px-3.5 py-1 rounded-full text-sm font-bold">{series.year}</span>
+            {series.year && <span className="bg-gold-400 text-dark px-3.5 py-1 rounded-full text-sm font-bold">{series.year}</span>}
             <span className="bg-white/15 text-white px-3.5 py-1 rounded-full text-sm font-bold">{series.kind}</span>
-            <span className="bg-white/15 text-white px-3.5 py-1 rounded-full text-sm font-bold">{ar(clips.length)} مقطعًا</span>
+            <span className="bg-white/15 text-white px-3.5 py-1 rounded-full text-sm font-bold">{countLabel(clips.length, 'مقطع واحد', 'مقطعان', 'مقاطع', 'مقطعًا')}</span>
           </div>
           <h1 className="text-white text-3xl sm:text-4xl lg:text-5xl font-black leading-tight mb-4">{series.title}</h1>
           <p className="text-purple-200 leading-loose max-w-3xl">{series.summary}</p>
@@ -41,7 +41,7 @@ export default function SeriesPage({ series }: { series: VideoSeries }) {
 
       <section className="bg-dark pb-16 lg:pb-20">
         <div className="max-w-7xl mx-auto px-6 lg:px-12">
-          <ClipPlaylist clips={clips.map((c) => ({ slug: c.slug, title: c.title, meta: `${c.topic} · ${c.duration}`, desc: c.desc, src: c.src, poster: c.poster }))} />
+          <ClipPlaylist clips={clips.map((c) => ({ slug: c.slug, title: c.title, meta: [c.speaker, c.topic, c.duration].filter(Boolean).join(' · '), desc: c.desc, src: c.src, poster: c.poster }))} />
         </div>
       </section>
 

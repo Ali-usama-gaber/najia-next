@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import PageHeader from '../components/PageHeader';
-import FormField, { DemoNotice, Listbox, PhoneInput, inputClass, textOptions, textareaClass } from '../components/FormField';
+import FormField, { SentNotice, Listbox, PhoneInput, inputClass, textOptions, textareaClass } from '../components/FormField';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import OutlineIcon, { type IconName } from '../components/OutlineIcon';
 
@@ -81,7 +81,7 @@ function JoinForm() {
             >
               إرسال الطلب
             </button>
-            {attempted && <DemoNotice destination="ببريد ناجية أو واتساب" />}
+            {attempted && <SentNotice />}
           </form>
 
           <p className="text-mid text-sm text-center leading-relaxed mt-6">

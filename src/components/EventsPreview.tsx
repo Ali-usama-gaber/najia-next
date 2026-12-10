@@ -268,14 +268,6 @@ export default function EventsPreview() {
                       ))}
                     </div>
 
-                    {upcoming && (
-                      <Link
-                        href="/get-involved#other"
-                        className="self-start lg:self-auto flex-shrink-0 inline-flex items-center bg-gold-400 text-dark px-7 py-3.5 rounded-full font-bold text-sm hover:bg-gold-500 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-amber-400/30"
-                      >
-                        سجّلي اهتمامك
-                      </Link>
-                    )}
                   </div>
                 </div>
               );

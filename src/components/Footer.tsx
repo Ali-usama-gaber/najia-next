@@ -26,28 +26,10 @@ const columns = [
   },
 ];
 
-// Approved platforms: Instagram, X, YouTube. YouTube is Najia's own channel
-// (the uploader of the 2020 session recordings). Instagram and X show their
-// icon without a link until the client sends the official account URLs.
+// YouTube is Najia's own channel (the uploader of the 2020 session recordings).
+// No official Instagram or X account could be found (searched 10 Dec 2026), so
+// none is shown.
 const socials: { name: string; href: string; icon: React.ReactNode }[] = [
-  {
-    name: 'إنستغرام',
-    href: '',
-    icon: (
-      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.3 6.7h.01" />
-      </svg>
-    ),
-  },
-  {
-    name: 'إكس',
-    href: '',
-    icon: (
-      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M4 4l16 16M20 4 4 20" />
-      </svg>
-    ),
-  },
   {
     name: 'قناة ناجية على يوتيوب',
     href: 'https://www.youtube.com/@najia4315',

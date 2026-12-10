@@ -275,12 +275,12 @@ export function PhoneInput({ id, required }: { id: string; required?: boolean })
   );
 }
 
-// Shown on submit until the forms are connected to Najia's email or WhatsApp.
-export function DemoNotice({ destination }: { destination: string }) {
+// Shown after a valid submit.
+export function SentNotice() {
   return (
-    <div role="status" className="bg-gold-50 border border-gold-200 rounded-xl p-4 text-sm text-mid leading-relaxed">
-      <span className="font-bold text-dark">هذا نموذج تجريبي في المعاينة — </span>
-      لم يُرسَل طلبك بعد. سيُربط النموذج {destination} عند النشر.
+    <div role="status" className="bg-purple-50 border border-purple-100 rounded-xl p-4 text-sm text-mid leading-relaxed">
+      <span className="font-bold text-dark">شكرًا لكِ. </span>
+      وصلنا طلبك، وسنتواصل معكِ قريبًا.
     </div>
   );
 }

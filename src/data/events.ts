@@ -17,6 +17,19 @@ export type EventPhoto = { src: string; caption: string };
 // فقرة مسجّلة من الفعالية: مقطع من التسجيل الكامل مع المتحدث وموضوعه.
 export type EventSession = { slug: string; title: string; speaker?: string; desc?: string; duration: string; src: string; poster: string };
 
+// ركن «عشر سنوات ناجية»: كل فيديو مستقل ببطاقته ومشغّله (لا قائمة تشغيل).
+export type CornerVideo = {
+  slug: string;
+  group: 'products' | 'doctors' | 'voices';
+  title: string;
+  speaker?: string;
+  role?: string; // الصفة المؤكدة فقط
+  desc: string;
+  duration: string;
+  src: string;
+  poster: string;
+};
+
 export type ProgramItem = { day?: string; time: string; title: string; speaker?: string };
 
 export type EventSource = {
@@ -49,6 +62,7 @@ export type NajiaEvent = {
   agendaImages?: EventPhoto[];
   videos?: EventVideo[];
   sessions?: EventSession[]; // التسجيل الكامل مقسّمًا فقرات
+  corner?: CornerVideo[]; // ركن «عشر سنوات ناجية»، مقسّمًا فيديوهات مستقلة
   photos?: EventPhoto[];
   sources?: EventSource[];
   notes?: string; // ملاحظة عن حالة المعلومة إن لزم
@@ -415,6 +429,20 @@ export const najiaEvents: NajiaEvent[] = [
     hero: '/events/ana-najia-2026/hero.jpg',
     partners: [SSIM],
     sponsors: ['أسترازينيكا', 'نوفارتس', 'ليلي', 'جلعاد', 'بيوديرما'],
+    // ركن «عشر سنوات ناجية»: الفيديو الطويل (٣٠:٥٠، من منتاج فوكو.m4v بين ٢:٠٥:١٩ و٢:٣٦:٠٨)
+    // مقسّم عند انتقالات المونتاج نفسها بين الضيوف. الأوصاف من نص الكلام المفرّغ
+    // (research/forum-6-2026/corner/). الصفات المذكورة هي المؤكدة فقط (انظر ARCHIVE.md §2).
+    corner: [
+      { slug: 'products', group: 'products', title: 'ناجية مبدعة · ناجية منتجة: عرض المنتجات', desc: 'جولة بين طاولات معرض ناجية منتجة في الملتقى: منتجات عضوات المجتمع وأعمالهن، من الأطعمة المنزلية والعطور إلى الكروشيه والتطريز والدفاتر والبطاقات المرسومة.', duration: '١:٢٣', src: '/events/ana-najia-2026/corner-01-products.mp4', poster: '/events/ana-najia-2026/corner-01-products.jpg' },
+      { slug: 'atlal', group: 'doctors', title: 'عشر سنوات من ناجية', speaker: 'أ.د. أطلال أبوسند', role: 'مؤسِّسة مجتمع ناجية', desc: 'من الفوز بجائزة جدة للإبداع وتسجيل ناجية ملكيةً فكرية وعلامةً مسجّلة، إلى توسّعها خارج المملكة لدعم السيدات صحيًا ونفسيًا واجتماعيًا وفي التمكين، ومعرض ناجية منتجة مبدعة، وأعمدة الملتقى الخمسة.', duration: '١:٥٥', src: '/events/ana-najia-2026/corner-08-atlal.mp4', poster: '/events/ana-najia-2026/corner-08-atlal.jpg' },
+      { slug: 'nasser', group: 'doctors', title: 'رأي طبي آخر قبل قرار الجراحة', speaker: 'د. محمد ناصر', role: 'جرّاح تجميل', desc: 'ينصح المريضات بأخذ رأي جرّاح أو طبيب أورام آخر قبل قرار العملية، ويدعو الناجيات إلى مواصلة نقل المعلومة الصحيحة لمن حولهن، ويتحدث عن تطوّر تنظيم الملتقى.', duration: '٢:٣٣', src: '/events/ana-najia-2026/corner-02-nasser.mp4', poster: '/events/ana-najia-2026/corner-02-nasser.jpg' },
+      { slug: 'rahab', group: 'doctors', title: 'لا تخافي من الكشف المبكر', speaker: 'د. رحاب الحربي', role: 'استشارية الأمراض الجلدية والتجميل والليزر', desc: 'رسالة في شهر التوعية: «لستِ وحدك»، والكشف المبكر والفحص الذاتي يصنعان فرقًا كبيرًا، والعلاجات تطوّرت كثيرًا، مع كلمة عن مشاركتها في ملتقيات ناجية.', duration: '٢:٤٥', src: '/events/ana-najia-2026/corner-03-rahab.mp4', poster: '/events/ana-najia-2026/corner-03-rahab.jpg' },
+      { slug: 'baraa', group: 'doctors', title: 'الحالة النفسية والرياضة', speaker: 'د. براء رجب', role: 'أخصائية الحركة والتأهيل ومدرّبة يوغا', desc: 'شكر لناجية على منصة تقدّم معلومة من مصادر موثوقة ومساحة آمنة للتعبير، ونصيحة للناجيات: الحالة النفسية أساس، والمرحلة ستمرّ، ولا تنسَي الرياضة.', duration: '١:٣٨', src: '/events/ana-najia-2026/corner-04-baraa.mp4', poster: '/events/ana-najia-2026/corner-04-baraa.jpg' },
+      { slug: 'wedyan', group: 'doctors', title: 'لا توقفي العلاج الهرموني بسبب الأعراض', speaker: 'د. وديان بزناده', desc: 'للأعراض المصاحبة للعلاج الهرموني، مثل الهبات الحرارية وآلام العضلات والمفاصل وجفاف المهبل، حلول كثيرة؛ فلا توقفي العلاج بسببها وراجعي طبيبك، مع رسالة للناجيات والمحاربات.', duration: '١:٣٣', src: '/events/ana-najia-2026/corner-05-wedyan.mp4', poster: '/events/ana-najia-2026/corner-05-wedyan.jpg' },
+      { slug: 'malak', group: 'doctors', title: 'تستحقين الاحتفاء في كل شهر', speaker: 'د. ملاك الحربي', role: 'استشارية طب الأورام والثدي', desc: 'رسالة للناجيات: الاحتفاء بكِ لا يقتصر على أكتوبر، وأنتنّ ملهمات لنا بالصبر والتحمّل، والفريق الطبي يدعمكن بتخفيف الأعراض الجانبية، مع كلمة عن إطلاق موقع ناجية.', duration: '٢:٢٣', src: '/events/ana-najia-2026/corner-06-malak.mp4', poster: '/events/ana-najia-2026/corner-06-malak.jpg' },
+      { slug: 'cofounder', group: 'doctors', title: 'من حقنا أن نضعف ونطلب الدعم', speaker: 'إحدى مؤسِّسات مجتمع ناجية', desc: 'رافقت أ.د. أطلال أبوسند منذ بداية ناجية عام ٢٠١٦: لكل ناجية رحلتها الخاصة فلا تقارني تجربتك بغيرك، ولا خجل في الضعف ولا في طلب الدعم، فنحن سند لبعضنا.', duration: '٢:٢٢', src: '/events/ana-najia-2026/corner-07-cofounder.mp4', poster: '/events/ana-najia-2026/corner-07-cofounder.jpg' },
+      { slug: 'voices', group: 'voices', title: 'آراء وانطباعات الحضور', desc: 'ناجيات من المجتمع يعرّفن بأنفسهن ويسحبن أسئلة من السلة ويجبن: ماذا يعني لكِ أن تلتقي بناجيات أخريات؟ ما أكثر ما تغيّر في حياتك؟ وأكملي العبارة «أنا ناجية، واليوم أنا…»، مع رسائلهن لمجتمع ناجية.', duration: '١٤:١٥', src: '/events/ana-najia-2026/corner-09-voices.mp4', poster: '/events/ana-najia-2026/corner-09-voices.jpg' },
+    ],
     sessions: [
       { slug: '01-opening', title: 'كلمة الافتتاح: عشر سنوات من ناجية', speaker: 'أ.د. أطلال أبوسند', desc: 'عشر سنوات على انطلاق ناجية، وشعار الملتقى بأعمدته الخمسة: واعية، مطمئنة، قادرة، منتجة، ملهمة.', duration: '٣:٢٣', src: '/events/ana-najia-2026/01-opening.mp4', poster: '/events/ana-najia-2026/01-opening.jpg' },
       { slug: '02-hair-skin', title: 'العناية بالشعر والبشرة والأظافر مع العلاج وبعده', speaker: 'د. رحاب الحربي', desc: 'الأعراض الجانبية للعلاج على الشعر والبشرة والأظافر، ولماذا تختلف من سيدة لأخرى، وما الذي يخفّفها.', duration: '٢٢:٣٦', src: '/events/ana-najia-2026/02-hair-skin.mp4', poster: '/events/ana-najia-2026/02-hair-skin.jpg' },
@@ -426,7 +454,6 @@ export const najiaEvents: NajiaEvent[] = [
       { slug: '08-nutrition-weight', title: 'الوزن والتغذية بعد العلاج', speaker: 'د. هلا موصلي', desc: 'إدارة الوزن بعد العلاج: الأكل الصحي، والبروتين، والحديد، والغدة، وشرب الماء.', duration: '٣٠:٤٢', src: '/events/ana-najia-2026/08-nutrition-weight.mp4', poster: '/events/ana-najia-2026/08-nutrition-weight.jpg' },
       { slug: '09-closing', title: 'كلمة الختام وإطلاق موقع ناجية', speaker: 'أ.د. أطلال أبوسند', desc: 'من مجموعة واتساب عام ٢٠١٦ إلى مجتمع، وتسجيل ناجية ملكيةً فكرية، وإطلاق الموقع الإلكتروني، ومعرض ناجية منتجة.', duration: '٥:٥٠', src: '/events/ana-najia-2026/09-closing.mp4', poster: '/events/ana-najia-2026/09-closing.jpg' },
       { slug: '10-honoring', title: 'مذكرة التفاهم وتكريم المتحدثين والشركاء', speaker: 'أ.د. أطلال أبوسند', desc: 'توقيع مذكرة تفاهم مع شركة سجا، ثم شكر وتكريم المتحدثات والمتحدثين والجهات الداعمة للملتقى.', duration: '٥:٣٢', src: '/events/ana-najia-2026/10-honoring.mp4', poster: '/events/ana-najia-2026/10-honoring.jpg' },
-      { slug: '11-ten-years-corner', title: 'ركن «عشر سنوات ناجية»', speaker: 'عضوات مجتمع ناجية', desc: 'جولة في معرض ناجية منتجة، ثم كلمات وتجارب من الحاضرات في ركن العشر سنوات.', duration: '٣٠:٥٠', src: '/events/ana-najia-2026/11-ten-years-corner.mp4', poster: '/events/ana-najia-2026/11-ten-years-corner.jpg' },
     ],
     photos: [
       { src: '/events/ana-najia-2026/photo-1.jpg', caption: 'لافتة الترحيب عند مدخل الملتقى.' },

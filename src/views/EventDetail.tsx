@@ -6,6 +6,7 @@ import JoinSection from '../components/Join';
 import OutlineIcon, { type IconName } from '../components/OutlineIcon';
 import { gatherings, type EventPhoto, type NajiaEvent, type ProgramItem } from '../data/events';
 import ImpactCard from '../components/ImpactCard';
+import CornerGallery from '../components/CornerGallery';
 import ClipPlaylist from '../components/ClipPlaylist';
 import { impactForEvent } from '../data/impact';
 import { useScrollReveal } from '../hooks/useScrollReveal';
@@ -135,6 +136,7 @@ function Overview({ event }: { event: NajiaEvent }) {
   const { ref, visible } = useScrollReveal(0.12);
   const jump = [
     event.sessions?.length ? { id: 'sessions', label: 'فقرات الملتقى' } : null,
+    event.corner?.length ? { id: 'ten-years-corner', label: 'ركن عشر سنوات ناجية' } : null,
     event.program?.length || event.agendaImages?.length ? { id: 'program', label: 'برنامج اليوم' } : null,
     event.videos?.length ? { id: 'videos', label: 'الفيديوهات' } : null,
     event.photos?.length ? { id: 'photos', label: 'الصور' } : null,
@@ -397,12 +399,29 @@ function Sessions({ event }: { event: NajiaEvent }) {
   );
 }
 
+// ركن «عشر سنوات ناجية»: the long corner recording, split into standalone videos.
+function Corner({ event }: { event: NajiaEvent }) {
+  if (!event.corner?.length) return null;
+  return (
+    <section className="py-16 lg:py-20 bg-white">
+      <div className="max-w-7xl mx-auto px-6 lg:px-12">
+        <div className="mb-10 max-w-3xl">
+          <SectionTitle id="ten-years-corner">ركن <span className="text-purple-500">عشر سنوات ناجية</span></SectionTitle>
+          <p className="text-mid leading-loose -mt-2">في ركن «عشر سنوات ناجية» عرضت عضوات المجتمع منتجاتهن، وتحدّث الأطباء والضيوف، وروت الحاضرات تجاربهن. كل فيديو هنا مستقل؛ اختاري ما يهمك.</p>
+        </div>
+        <CornerGallery videos={event.corner} />
+      </div>
+    </section>
+  );
+}
+
 export default function EventDetail({ event }: { event: NajiaEvent }) {
   return (
     <>
       <Hero event={event} />
       <Overview event={event} />
       <Sessions event={event} />
+      <Corner event={event} />
       <Program event={event} />
       <Videos event={event} />
       <Photos event={event} />

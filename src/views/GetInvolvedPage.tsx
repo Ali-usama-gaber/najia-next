@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import PageHeader from '../components/PageHeader';
-import FormField, { DemoNotice, Listbox, PhoneInput, inputClass, textOptions, textareaClass } from '../components/FormField';
+import FormField, { SentNotice, Listbox, PhoneInput, inputClass, textOptions, textareaClass } from '../components/FormField';
 import OutlineIcon, { type IconName } from '../components/OutlineIcon';
 
 const topics = ['تطوّع', 'مشاركة خبرة طبية', 'قصة ناجية', 'عرض منتج', 'شراكة أو دعم', 'استفسار إعلامي', 'أخرى'] as const;
@@ -100,7 +100,7 @@ export default function GetInvolvedPage() {
                 <textarea id="gi-message" name="message" required rows={4} className={textareaClass} />
               </FormField>
               <button className="w-full bg-purple-500 text-white py-4 rounded-xl font-bold hover:bg-purple-600 transition-all hover:-translate-y-0.5">إرسال</button>
-              {attempted && <DemoNotice destination="ببريد ناجية" />}
+              {attempted && <SentNotice />}
             </form>
             <p className="text-mid text-sm text-center mt-6">بيانات التواصل الرسمية تُضاف عند النشر.</p>
           </div>

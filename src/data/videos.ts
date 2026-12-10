@@ -11,8 +11,14 @@ export type LibraryVideo = {
   src: string;
   poster: string;
   duration: string; // دقائق:ثوانٍ
-  series: string; // slug السلسلة (اللقاء المقسّم)
+  series?: string; // slug السلسلة (اللقاء المقسّم). بدونها يكون الفيديو مستقلًا بصفحته
+  label?: string; // وسم المبادرة، مثل «سلسلة معًا التوعوية»: تصنيف فقط، لا قائمة تشغيل
+  speaker?: string; // يُذكر فقط حين يظهر اسمه على الشاشة
+  role?: string; // الصفة كما تظهر على الشاشة
+  tags?: string[];
 };
+
+// اسم المبادرة مقروء من شعارها في المقاطع ولم يُذكر نصًا: يحتاج تأكيد ناجية.
 
 const V = (slug: string) => ({ src: `/videos/${slug}.mp4`, poster: `/videos/${slug}.jpg` });
 
@@ -35,6 +41,13 @@ export const libraryVideos: LibraryVideo[] = [
   { slug: 'weight-hormonal', ...V('weight-hormonal'), title: 'الوزن والعلاج الهرموني', desc: 'هل يسبب العلاج الهرموني زيادة الوزن، وهل من طريقة للتعامل معها؟', topic: 'التغذية والوزن', duration: '٤:٤٩', series: 'virtual-2020' },
   { slug: 'lymphedema', ...V('lymphedema'), title: 'الوذمة اللمفاوية: تورّم الذراع', desc: 'ذراع أكبر قليلًا من الأخرى بعد ثلاث سنوات من الاستئصال: هل للإشعاع أثر، وما طرق الوقاية؟', topic: 'المتابعة طويلة الأمد', duration: '٧:٠٤', series: 'virtual-2020' },
   { slug: 'redness-follow-up', ...V('redness-follow-up'), title: 'الاحمرار بعد الإشعاع وأهمية المتابعة', desc: 'احمرار وتورّم في الثدي بعد أشهر من الإشعاع دون التهاب: هل هو شائع، ولماذا لا تُفوَّت مواعيد المتابعة؟', topic: 'المتابعة طويلة الأمد', duration: '٤:١٤', series: 'virtual-2020' },
+  // ثلاثة فيديوهات توعوية (New folder 4، استُلمت ١٠ ديسمبر ٢٠٢٦)، كل فيديو مستقل ببطاقته وصفحته.
+  // بلا اسم سلسلة وبلا تاريخ نشر (قرار العميل).
+  // العناوين والأوصاف من كلام الطبيب في كل مقطع (نص مفرّغ في research/knowledge-2026-12-10)،
+  // والأسماء والصفات من الشريط الظاهر على الشاشة. تاريخ النشر غير معروف.
+  { slug: 'hair-loss-care', ...V('hair-loss-care'), title: 'تساقط الشعر أثناء العلاج', desc: 'ليست كل العلاجات تسبب تساقط الشعر، وغالبًا يكون أثرًا مؤقتًا. كيف تعتنين بشعرك وفروة رأسك أثناء العلاج، وكيف تتعاملين مع مشاعر تغيّر الشكل، وماذا تتوقعين حين يعود الشعر.', topic: 'الشعر والجلد والتغيّرات التجميلية', duration: '٢:٤٧', speaker: 'د. دعاء الخياط', role: 'استشارية الأورام', tags: ['تساقط الشعر', 'فروة الرأس', 'العلاج الكيميائي', 'المشاعر'] },
+  { slug: 'mouth-throat-care', ...V('mouth-throat-care'), title: 'مشكلات الفم والحلق أثناء العلاج', desc: 'لماذا تظهر مع بعض العلاجات الكيميائية والموجّهة، وكيف تبدأ الوقاية من اليوم الأول: الثلج، والأطعمة الطرية، والسوائل، وغسول الفم المناسب، ومتى تتصلين بفريقك الطبي.', topic: 'الآثار الجانبية للعلاج', duration: '٣:٠٢', speaker: 'د. فراس موريا', role: 'استشاري الأورام', tags: ['جفاف الفم', 'التغذية أثناء العلاج', 'غسول الفم'] },
+  { slug: 'nausea-vomiting', ...V('nausea-vomiting'), title: 'الغثيان والقيء أثناء العلاج', desc: 'أدوية الغثيان تمنعه قبل أن يبدأ: الالتزام بالتوقيت الذي يحدده الطبيب، وشرب السوائل الصافية على رشفات صغيرة، وعلامات الجفاف التي تستدعي التواصل مع الفريق الطبي.', topic: 'الآثار الجانبية للعلاج', duration: '٢:٠١', speaker: 'د. عبدالرحمن خليل', role: 'استشاري الأورام', tags: ['الغثيان', 'الجفاف', 'أدوية الغثيان'] },
 ];
 
 export const videoBySlug = (slug: string) => libraryVideos.find((v) => v.slug === slug);
@@ -46,8 +59,8 @@ export type VideoSeries = {
   slug: string;
   title: string;
   kind: string;
-  year: string;
-  date: string;
+  year?: string; // يُترك فارغًا حين لا يُعرف تاريخ النشر
+  date?: string;
   cover: string;
   summary: string;
   speakers: string[];
@@ -74,3 +87,6 @@ const toSeconds = (d: string) => {
   return m * 60 + s;
 };
 export const totalMinutes = (slug: string) => Math.round(clipsOf(slug).reduce((t, v) => t + toSeconds(v.duration), 0) / 60);
+
+// فيديوهات مستقلة: لكل واحد بطاقة وصفحة تشغيل خاصة.
+export const standaloneVideos = libraryVideos.filter((v) => !v.series);
