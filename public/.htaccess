@@ -7,6 +7,12 @@ Options -Indexes
 RewriteEngine On
 RewriteBase /
 
+# Next.js prefetch files: the client asks for "<page>/__next.a.b.__PAGE__.txt",
+# but the static export saves them as "<page>/__next.a/b/__PAGE__.txt".
+RewriteRule ^(.*/)?__next\.([^./]+)\.([^./]+)\.([^./]+)\.__PAGE__\.txt$ $1__next.$2/$3/$4/__PAGE__.txt [L]
+RewriteRule ^(.*/)?__next\.([^./]+)\.([^./]+)\.__PAGE__\.txt$ $1__next.$2/$3/__PAGE__.txt [L]
+RewriteRule ^(.*/)?__next\.([^./]+)\.__PAGE__\.txt$ $1__next.$2/__PAGE__.txt [L]
+
 # Old test deploy at /next/ -> site root
 RewriteRule ^next(/.*)?$ /$1 [R=301,L]
 
