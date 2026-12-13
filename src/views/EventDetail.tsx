@@ -4,9 +4,8 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import JoinSection from '../components/Join';
 import OutlineIcon, { type IconName } from '../components/OutlineIcon';
-import { gatherings, type EventPhoto, type NajiaEvent, type ProgramItem } from '../data/events';
+import { gatherings, photoGroups, type EventPhoto, type NajiaEvent, type PhotoGroup, type ProgramItem } from '../data/events';
 import ImpactCard from '../components/ImpactCard';
-import CornerGallery from '../components/CornerGallery';
 import ClipPlaylist from '../components/ClipPlaylist';
 import { impactForEvent } from '../data/impact';
 import { useScrollReveal } from '../hooks/useScrollReveal';
@@ -283,21 +282,42 @@ function Videos({ event }: { event: NajiaEvent }) {
 
 function Photos({ event }: { event: NajiaEvent }) {
   const { ref, visible } = useScrollReveal(0.08);
-  const photos = event.photos ?? [];
+  const all = event.photos ?? [];
+  // Sections only when the photos are grouped; «الكل» shows every photo.
+  const groups = photoGroups.filter((g) => all.some((p) => p.group === g.key));
+  const [group, setGroup] = useState<PhotoGroup | null>(null);
+  const photos = group ? all.filter((p) => p.group === group) : all;
   const lightbox = useLightbox(photos);
-  if (!photos.length) return null;
+  if (!all.length) return null;
+  const chip = (key: PhotoGroup | null, label: string, count: number) => (
+    <button
+      key={key ?? 'all'}
+      type="button"
+      onClick={() => setGroup(key)}
+      aria-pressed={group === key}
+      className={`min-h-11 px-4 rounded-full text-sm font-bold border transition-colors ${group === key ? 'bg-purple-500 border-purple-500 text-white' : 'bg-white border-purple-100 text-purple-600 hover:border-purple-300'}`}
+    >
+      {label} <span className={group === key ? 'text-purple-100' : 'text-mid'}>({count.toLocaleString('ar-SA')})</span>
+    </button>
+  );
   return (
     <section className="py-16 lg:py-20 bg-cream">
       <div ref={ref} className="max-w-7xl mx-auto px-6 lg:px-12">
         <SectionTitle id="photos">صور <span className="text-purple-500">من الفعالية</span></SectionTitle>
-        <div className="columns-1 sm:columns-2 lg:columns-3 gap-5 [column-fill:_balance]">
+        {groups.length > 1 && (
+          <div className="flex flex-wrap gap-2 -mt-3 mb-8" role="group" aria-label="أقسام الصور">
+            {chip(null, 'الكل', all.length)}
+            {groups.map((g) => chip(g.key, g.label, all.filter((p) => p.group === g.key).length))}
+          </div>
+        )}
+        <div key={group ?? 'all'} className="columns-1 sm:columns-2 lg:columns-3 gap-5 [column-fill:_balance]">
           {photos.map((p, i) => (
             <button
               key={p.src}
               type="button"
               onClick={() => lightbox.open(i)}
               className={`story-card group mb-5 block w-full break-inside-avoid text-right rounded-2xl overflow-hidden bg-white border border-purple-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-purple-500/30 reveal-hidden ${visible ? 'reveal-visible' : ''}`}
-              style={{ transitionDelay: `${i * 80}ms` }}
+              style={{ transitionDelay: `${Math.min(i, 8) * 70}ms` }}
             >
               <img src={asset(p.src)} alt={p.caption} loading="lazy" className="w-full" />
               <span className="block p-4 text-sm text-mid leading-relaxed">{p.caption}</span>
@@ -399,17 +419,33 @@ function Sessions({ event }: { event: NajiaEvent }) {
   );
 }
 
-// ركن «عشر سنوات ناجية»: the long corner recording, split into standalone videos.
+// ركن «عشر سنوات ناجية»: part of the forum, so it is shown the same way as
+// its sessions: one player with a playlist. Order: products, doctors, voices.
+// Clip hashes keep the old #corner-<slug> links working.
+const cornerGroup = { products: 'ناجية منتجة', doctors: 'لقاءات الأطباء', voices: 'آراء الحضور' } as const;
+
 function Corner({ event }: { event: NajiaEvent }) {
-  if (!event.corner?.length) return null;
+  const corner = event.corner ?? [];
+  if (!corner.length) return null;
   return (
-    <section className="py-16 lg:py-20 bg-white">
+    <section className="py-16 lg:py-20 bg-dark-2">
       <div className="max-w-7xl mx-auto px-6 lg:px-12">
-        <div className="mb-10 max-w-3xl">
-          <SectionTitle id="ten-years-corner">ركن <span className="text-purple-500">عشر سنوات ناجية</span></SectionTitle>
-          <p className="text-mid leading-loose -mt-2">في ركن «عشر سنوات ناجية» عرضت عضوات المجتمع منتجاتهن، وتحدّث الأطباء والضيوف، وروت الحاضرات تجاربهن. كل فيديو هنا مستقل؛ اختاري ما يهمك.</p>
+        <div className="mb-8 max-w-3xl">
+          <h2 id="ten-years-corner" className="scroll-mt-28 text-2xl lg:text-3xl font-extrabold text-white mb-3">ركن <span className="text-gold-200">عشر سنوات ناجية</span></h2>
+          <p className="text-purple-200 leading-loose">في ركن «عشر سنوات ناجية» عرضت عضوات المجتمع منتجاتهن (ناجية مبدعة · ناجية منتجة)، وتحدّث الأطباء والضيوف، وروت الحاضرات انطباعاتهن. اختاري الفيديو من القائمة، وينتقل كل فيديو إلى الذي يليه تلقائيًا.</p>
         </div>
-        <CornerGallery videos={event.corner} />
+        <ClipPlaylist
+          heading="فيديوهات الركن"
+          unit="الفيديو"
+          clips={corner.map((c) => ({
+            slug: `corner-${c.slug}`,
+            title: c.title,
+            meta: [cornerGroup[c.group], c.speaker, c.duration].filter(Boolean).join(' · '),
+            desc: [c.role && c.speaker ? `${c.speaker}، ${c.role}.` : '', c.desc].filter(Boolean).join(' '),
+            src: c.src,
+            poster: c.poster,
+          }))}
+        />
       </div>
     </section>
   );
